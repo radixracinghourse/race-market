@@ -1,0 +1,24 @@
+CALL_METHOD
+    Address("{OWNER_ACCOUNT}")
+    "withdraw"
+    Address("{OPERATOR_BADGE}")
+    Decimal("1")
+;
+CALL_METHOD
+    Address("{OWNER_ACCOUNT}")
+    "withdraw"
+    Address("{ORACLE_BADGE}")
+    Decimal("1")
+;
+CALL_METHOD
+    Address("{OWNER_ACCOUNT}")
+    "withdraw"
+    Address("{XRD}")
+    Decimal("{SERVER_XRD}")
+;
+CALL_METHOD
+    Address("{SERVER_ACCOUNT}")
+    "try_deposit_batch_or_abort"
+    Expression("ENTIRE_WORKTOP")
+    None
+;

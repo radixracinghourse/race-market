@@ -1,0 +1,30 @@
+SET_METADATA
+    Address("{DAPP_DEF}")
+    "account_type"
+    Enum<Metadata::String>("dapp definition")
+;
+SET_METADATA
+    Address("{DAPP_DEF}")
+    "name"
+    Enum<Metadata::String>("Radix Arena")
+;
+SET_METADATA
+    Address("{DAPP_DEF}")
+    "description"
+    Enum<Metadata::String>("Parimutuel horse racing pools on Radix")
+;
+SET_METADATA
+    Address("{DAPP_DEF}")
+    "icon_url"
+    Enum<Metadata::Url>("{ICON_URL}")
+;
+SET_METADATA
+    Address("{DAPP_DEF}")
+    "claimed_websites"
+    Enum<Metadata::OriginArray>(Array<String>("{WEBSITE}"))
+;
+SET_METADATA
+    Address("{DAPP_DEF}")
+    "claimed_entities"
+    Enum<Metadata::GlobalAddressArray>(Array<Address>(Address("{COMPONENT}"), Address("{RECEIPT}")))
+;

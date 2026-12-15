@@ -1,0 +1,11 @@
+CALL_METHOD
+    Address("{OWNER_ACCOUNT}")
+    "create_proof_of_amount"
+    Address("{OWNER_BADGE}")
+    Decimal("1")
+;
+CALL_METHOD
+    Address("{COMPONENT}")
+    "cancel_race"
+    {RACE_ID}u64
+;

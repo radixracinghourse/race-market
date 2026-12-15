@@ -1,0 +1,28 @@
+CALL_METHOD
+    Address("account_sim1c8gt867hqg0y9em04t0yl8z0luflqs09ulsncq7gyu84sa4h4pyglp")
+    "lock_fee"
+    Decimal("10")
+;
+CALL_METHOD
+    Address("account_sim1c8gt867hqg0y9em04t0yl8z0luflqs09ulsncq7gyu84sa4h4pyglp")
+    "withdraw"
+    Address("resource_sim1t5ppkzujekarlxxl38rx68cgmw4jfnrlxggaj6d2cm0r8w52g8smd3")
+    Decimal("50")
+;
+TAKE_FROM_WORKTOP
+    Address("resource_sim1t5ppkzujekarlxxl38rx68cgmw4jfnrlxggaj6d2cm0r8w52g8smd3")
+    Decimal("50")
+    Bucket("bet_payment")
+;
+CALL_METHOD
+    Address("component_sim1czaxp3tsupd4zfjkcj3t0w59m2vm562e84ncclph35wfxpkl9c2zww")
+    "place_bet"
+    0u64
+    4u8
+    Bucket("bet_payment")
+;
+CALL_METHOD
+    Address("account_sim1c8gt867hqg0y9em04t0yl8z0luflqs09ulsncq7gyu84sa4h4pyglp")
+    "deposit_batch"
+    Expression("ENTIRE_WORKTOP")
+;

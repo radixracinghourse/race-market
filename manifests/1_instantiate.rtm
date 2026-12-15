@@ -1,0 +1,11 @@
+CALL_FUNCTION
+    Address("{PACKAGE}")
+    "RaceMarket"
+    "instantiate"
+;
+CALL_METHOD
+    Address("{OWNER_ACCOUNT}")
+    "try_deposit_batch_or_abort"
+    Expression("ENTIRE_WORKTOP")
+    None
+;

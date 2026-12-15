@@ -1,0 +1,25 @@
+CALL_METHOD
+    Address("account_sim1c8gt867hqg0y9em04t0yl8z0luflqs09ulsncq7gyu84sa4h4pyglp")
+    "lock_fee"
+    Decimal("10")
+;
+CALL_METHOD
+    Address("account_sim1c8gt867hqg0y9em04t0yl8z0luflqs09ulsncq7gyu84sa4h4pyglp")
+    "withdraw_non_fungibles"
+    Address("resource_sim1nfcq4t0gxp6zxnr85n8t5zv2mp52ufe5zqpv5as3yf8r37awp5lq24")
+    Array<NonFungibleLocalId>(NonFungibleLocalId("{b9154e8e547fc996-f3d0d9ebebf4382a-976fb155fd1ab7e3-8fb19fa47fd3268d}"))
+;
+TAKE_ALL_FROM_WORKTOP
+    Address("resource_sim1nfcq4t0gxp6zxnr85n8t5zv2mp52ufe5zqpv5as3yf8r37awp5lq24")
+    Bucket("receipt")
+;
+CALL_METHOD
+    Address("component_sim1czaxp3tsupd4zfjkcj3t0w59m2vm562e84ncclph35wfxpkl9c2zww")
+    "claim"
+    Bucket("receipt")
+;
+CALL_METHOD
+    Address("account_sim1c8gt867hqg0y9em04t0yl8z0luflqs09ulsncq7gyu84sa4h4pyglp")
+    "deposit_batch"
+    Expression("ENTIRE_WORKTOP")
+;

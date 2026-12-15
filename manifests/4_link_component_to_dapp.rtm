@@ -1,0 +1,21 @@
+CALL_METHOD
+    Address("{OWNER_ACCOUNT}")
+    "create_proof_of_amount"
+    Address("{OWNER_BADGE}")
+    Decimal("1")
+;
+SET_METADATA
+    Address("{COMPONENT}")
+    "dapp_definition"
+    Enum<Metadata::GlobalAddress>(Address("{DAPP_DEF}"))
+;
+SET_METADATA
+    Address("{RECEIPT}")
+    "dapp_definitions"
+    Enum<Metadata::GlobalAddressArray>(Array<Address>(Address("{DAPP_DEF}")))
+;
+SET_METADATA
+    Address("{RECEIPT}")
+    "icon_url"
+    Enum<Metadata::Url>("{ICON_URL}")
+;

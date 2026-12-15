@@ -1,0 +1,57 @@
+name: build-and-test
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # rust-toolchain.toml (if present) pins the exact Rust version.
+      - name: Rust toolchain
+        run: |
+          if [ ! -f rust-toolchain.toml ]; then
+            printf '[toolchain]\nchannel = "1.81.0"\ntargets = ["wasm32-unknown-unknown"]\nprofile = "minimal"\n' > rust-toolchain.toml
+          fi
+          cat rust-toolchain.toml
+          rustup show
+          rustc --version
+
+      - name: Cache cargo + scrypto CLI
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ~/scrypto-cli
+            target
+          key: scrypto-cli-1.2.0-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+
+      - name: Install scrypto CLI 1.2.0
+        run: |
+          if [ ! -x ~/scrypto-cli/bin/scrypto ]; then
+            cargo install radix-clis --version 1.2.0 --locked --root ~/scrypto-cli
+          fi
+          echo "$HOME/scrypto-cli/bin" >> $GITHUB_PATH
+
+      - name: Build package (wasm + rpd)
+        run: |
+          scrypto build
+          cd target/wasm32-unknown-unknown/release
+          ls -la race_market.wasm race_market.rpd
+          sha256sum race_market.wasm race_market.rpd | tee $GITHUB_WORKSPACE/checksums.txt
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: race-market-package
+          path: |
+            target/wasm32-unknown-unknown/release/race_market.wasm
+            target/wasm32-unknown-unknown/release/race_market.rpd
+            checksums.txt
+
+      - name: Run tests (MUST be green before mainnet deploy)
+        run: scrypto test
