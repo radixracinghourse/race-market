@@ -46,7 +46,32 @@ jobs:
 
       - name: Build package (wasm + rpd)
         run: |
-          scrypto build
+          try_build () {
+            local tc="$1" var="$2" flags="$3"
+            echo "::group::try toolchain=$tc $var='$flags'"
+            rustup toolchain install "$tc" --profile minimal --component rust-src --target wasm32-unknown-unknown >/dev/null
+            if [ "$var" = "-" ]; then
+              RUSTUP_TOOLCHAIN="$tc" scrypto build; rc=$?
+            else
+              env RUSTUP_TOOLCHAIN="$tc" "$var=$flags" scrypto build; rc=$?
+            fi
+            echo "::endgroup::"
+            if [ $rc -eq 0 ]; then
+              echo "RUSTUP_TOOLCHAIN=$tc" >> $GITHUB_ENV
+              [ "$var" != "-" ] && echo "$var=$flags" >> $GITHUB_ENV
+              echo "✅ built with toolchain=$tc $var='$flags'"
+              return 0
+            fi
+            return 1
+          }
+          set +e
+          try_build stable CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS "-Clink-arg=--allow-undefined" \
+            || try_build 1.88.0 - "" \
+            || try_build 1.86.0 - "" \
+            || try_build 1.84.0 - "" \
+            || try_build stable RUSTFLAGS "-Clink-arg=--allow-undefined" \
+            || { echo "❌ no toolchain could build the package"; exit 1; }
+          set -e
           cd target/wasm32-unknown-unknown/release
           ls -la race_market.wasm race_market.rpd
           sha256sum race_market.wasm race_market.rpd | tee $GITHUB_WORKSPACE/checksums.txt
