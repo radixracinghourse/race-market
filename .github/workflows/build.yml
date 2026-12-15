@@ -10,15 +10,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # rust-toolchain.toml (if present) pins the exact Rust version.
       - name: Rust toolchain
         run: |
-          if [ ! -f rust-toolchain.toml ]; then
-            printf '[toolchain]\nchannel = "1.81.0"\ntargets = ["wasm32-unknown-unknown"]\nprofile = "minimal"\n' > rust-toolchain.toml
-          fi
           cat rust-toolchain.toml
           rustup show
           rustc --version
+
+      - name: Scrypto version from Cargo.lock
+        id: ver
+        run: |
+          V=$(grep -A1 '^name = "scrypto"$' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')
+          echo "scrypto=$V" >> $GITHUB_OUTPUT
+          echo "Scrypto (from Cargo.lock): $V"
 
       - name: Cache cargo + scrypto CLI
         uses: actions/cache@v4
@@ -28,12 +31,12 @@ jobs:
             ~/.cargo/git
             ~/scrypto-cli
             target
-          key: scrypto-cli-1.2.0-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          key: scrypto-cli-${{ steps.ver.outputs.scrypto }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
 
-      - name: Install scrypto CLI 1.2.0
+      - name: Install scrypto CLI (same version as the library)
         run: |
           if [ ! -x ~/scrypto-cli/bin/scrypto ]; then
-            cargo install radix-clis --version 1.2.0 --locked --root ~/scrypto-cli
+            cargo install radix-clis --version "${{ steps.ver.outputs.scrypto }}" --locked --root ~/scrypto-cli
           fi
           echo "$HOME/scrypto-cli/bin" >> $GITHUB_PATH
 
