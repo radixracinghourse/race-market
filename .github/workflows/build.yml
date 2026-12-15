@@ -23,15 +23,11 @@ jobs:
           echo "scrypto=$V" >> $GITHUB_OUTPUT
           echo "Scrypto (from Cargo.lock): $V"
 
-      - name: Cache cargo + scrypto CLI
-        uses: actions/cache@v4
+      - name: Restore scrypto CLI cache
+        uses: actions/cache/restore@v4
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            ~/scrypto-cli
-            target
-          key: scrypto-cli-${{ steps.ver.outputs.scrypto }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          path: ~/scrypto-cli
+          key: scrypto-cli-${{ steps.ver.outputs.scrypto }}-${{ runner.os }}
 
       - name: Install scrypto CLI (same version as the library)
         run: |
@@ -39,6 +35,14 @@ jobs:
             cargo install radix-clis --version "${{ steps.ver.outputs.scrypto }}" --locked --root ~/scrypto-cli
           fi
           echo "$HOME/scrypto-cli/bin" >> $GITHUB_PATH
+
+      - name: Save scrypto CLI cache
+        uses: actions/cache/save@v4
+        if: always()
+        continue-on-error: true
+        with:
+          path: ~/scrypto-cli
+          key: scrypto-cli-${{ steps.ver.outputs.scrypto }}-${{ runner.os }}
 
       - name: Build package (wasm + rpd)
         run: |
